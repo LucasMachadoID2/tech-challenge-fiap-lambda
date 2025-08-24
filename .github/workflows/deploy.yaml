@@ -9,17 +9,21 @@ jobs:
       id-token: write
       contents: read
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
       
-      - uses: aws-actions/configure-aws-credentials@v4
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v4
         with:
+          aws-region: ${{ secrets.AWS_REGION }}
           role-to-assume: ${{ secrets.AWS_OIDC_ROLE_ARN }}
           aws-region: ${{ secrets.AWS_REGION }}
+          audience: sts.amazonaws.com
       
       - name: Setup Python
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y python3.12 python3.12-venv
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.12'
       
       - name: Build Lambda Functions
         run: |
